@@ -1,0 +1,15 @@
+{
+  "name": "Крокодил: Москва",
+  "short_name": "Крокодил",
+  "description": "Игра «Крокодил» про Москву для двух команд на одном телефоне",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F0EF",
+  "theme_color": "#4D008C",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Крокодил: Москва — игра для двух команд</title>
+<meta name="description" content="Игра «Крокодил» про Москву для двух команд на одном телефоне. Без регистрации, работает без интернета после загрузки.">
+<meta name="theme-color" content="#4D008C">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand" aria-label="Крокодил: Москва">
+      <span class="brand__name">Крокодил</span>
+      <span class="brand__tag">Москва</span>
+    </div>
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Выключить звук">
+      <svg class="icon icon--on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="icon icon--off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <!-- ── Настройки ─────────────────────────────────────────── -->
+    <section class="screen" id="screen-setup" hidden>
+      <div class="hero">
+        <svg class="rings rings--hero" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="160" cy="160" r="44"/><circle cx="160" cy="160" r="84"/>
+            <circle cx="160" cy="160" r="122"/><circle cx="160" cy="160" r="158"/>
+            <path d="M160 116V2M160 204v114M116 160H2M204 160h114M129 129 48 48M191 191l81 81M191 129l81-81M129 191l-81 81"/>
+          </g>
+          <circle class="rings__accent" cx="160" cy="160" r="84" fill="none" stroke-width="4"/>
+          <rect class="rings__core" x="150" y="150" width="20" height="20"/>
+        </svg>
+        <p class="eyebrow">Игра для двух команд</p>
+        <h1 class="hero__title" tabindex="-1">Крокодил</h1>
+        <p class="hero__lead">Москва: <span id="wordCount">64 слова</span> о&nbsp;городе</p>
+      </div>
+
+      <form class="setup" id="setupForm" novalidate>
+        <fieldset class="block">
+          <legend class="label">Команды</legend>
+          <div class="field">
+            <label class="field__label" for="team1"><span class="swatch swatch--1" aria-hidden="true"></span>Первая команда</label>
+            <input class="input" id="team1" name="team1" type="text" maxlength="24" autocomplete="off" enterkeyhint="next" value="Команда 1">
+          </div>
+          <div class="field">
+            <label class="field__label" for="team2"><span class="swatch swatch--2" aria-hidden="true"></span>Вторая команда</label>
+            <input class="input" id="team2" name="team2" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" value="Команда 2">
+          </div>
+        </fieldset>
+
+        <div class="block">
+          <p class="label" id="durLabel">Длина раунда</p>
+          <div class="stepper" role="group" aria-labelledby="durLabel">
+            <button class="stepper__btn" type="button" data-step="duration" data-dir="-1" aria-label="Уменьшить длину раунда на 15 секунд">−</button>
+            <output class="stepper__value" id="durValue" aria-live="polite">60 <small>сек</small></output>
+            <button class="stepper__btn" type="button" data-step="duration" data-dir="1" aria-label="Увеличить длину раунда на 15 секунд">+</button>
+          </div>
+          <p class="hint">От 30 до 180 секунд, шаг 15</p>
+        </div>
+
+        <div class="block">
+          <p class="label" id="roundsLabel">Количество кругов</p>
+          <div class="stepper" role="group" aria-labelledby="roundsLabel">
+            <button class="stepper__btn" type="button" data-step="rounds" data-dir="-1" aria-label="Уменьшить количество кругов">−</button>
+            <output class="stepper__value" id="roundsValue" aria-live="polite">3</output>
+            <button class="stepper__btn" type="button" data-step="rounds" data-dir="1" aria-label="Увеличить количество кругов">+</button>
+          </div>
+          <p class="hint" id="roundsHint">Каждая команда сыграет 3 раза</p>
+        </div>
+
+        <p class="error" id="wordsError" hidden>Не удалось загрузить слова (файл words.js). Обновите страницу.</p>
+        <div class="setup__cta">
+          <button class="btn btn--primary btn--big" id="startBtn" type="submit" aria-label="Начать игру">Начать</button>
+        </div>
+      </form>
+
+      <details class="rules">
+        <summary>Как играть</summary>
+        <ol>
+          <li>Разделитесь на две команды. Телефон один — его передают по очереди.</li>
+          <li>Тот, кто объясняет, нажимает «Я&nbsp;готов» и видит слово. Объясните его своей команде словами.</li>
+          <li>Нельзя называть само слово и однокоренные к нему (в выражении — ни одно из его слов), переводить на другие языки и называть буквы.</li>
+          <li>Угадали — жмите «Угадали» (+1 очко). Не получается — «Пропустить», штрафа нет.</li>
+          <li>После угаданного слова появится факт о нём. Таймер в это время стоит.</li>
+          <li>Время вышло — передайте телефон соперникам. После всех кругов побеждает команда с большим счётом.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- ── Перед ходом ───────────────────────────────────────── -->
+    <section class="screen screen--ready" id="screen-ready" hidden>
+      <div class="ready">
+        <p class="ready__meta"><span id="readyRound">Круг 1 из 3</span></p>
+        <div class="ready__main">
+          <p class="eyebrow eyebrow--inverse">Ход команды</p>
+          <h2 class="ready__team" id="readyTeam" tabindex="-1">Команда 1</h2>
+          <p class="ready__text">Передайте телефон тому, кто будет объяснять. Соперники, не&nbsp;подглядывайте!</p>
+        </div>
+        <div class="score score--onteam" id="readyScore"></div>
+        <button class="btn btn--big" id="readyBtn" type="button" aria-label="Я готов: открыть слово и запустить таймер">Я готов</button>
+        <button class="btn btn--text" id="readyExit" type="button" aria-label="Закончить игру и вернуться к настройкам">Закончить игру</button>
+      </div>
+    </section>
+
+    <!-- ── Раунд ─────────────────────────────────────────────── -->
+    <section class="screen screen--round" id="screen-round" hidden>
+      <div class="score score--hud" id="roundScore"></div>
+      <div class="timer-row">
+        <div class="timer" id="timer" role="timer" aria-label="Осталось времени">1:00</div>
+        <button class="icon-btn icon-btn--boxed" id="pauseBtn" type="button" aria-label="Пауза: остановить таймер и скрыть слово">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="bar" aria-hidden="true"><div class="bar__fill" id="barFill"></div></div>
+
+      <div class="card">
+        <div class="card__strip"><span class="card__num" id="wordNum">№ 1</span><span class="card__cat" id="wordCat">Категория</span></div>
+        <h2 class="visually-hidden" tabindex="-1" id="roundHeading">Слово, которое нужно объяснить</h2>
+        <p class="card__word" id="word" aria-live="polite" aria-atomic="true"></p>
+        <p class="card__hint">Объясните словами, не называя само слово</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--primary btn--huge" id="guessBtn" type="button" aria-label="Угадали: плюс одно очко">Угадали <span class="btn__badge" aria-hidden="true">+1</span></button>
+        <button class="btn btn--ghost btn--big" id="skipBtn" type="button" aria-label="Пропустить слово без штрафа">Пропустить</button>
+      </div>
+    </section>
+
+    <!-- ── Итог хода ─────────────────────────────────────────── -->
+    <section class="screen screen--summary" id="screen-summary" hidden>
+      <div class="result">
+        <p class="eyebrow eyebrow--inverse">Время вышло</p>
+        <h2 class="result__team" id="sumTeam" tabindex="-1">Команда 1</h2>
+        <p class="result__big"><span id="sumPoints">+0</span> <span class="result__unit" id="sumUnit">очков за ход</span></p>
+      </div>
+      <div class="block block--flush">
+        <p class="label">Слова этого хода</p>
+        <p class="hint" id="sumHint">Ошиблись кнопкой? Нажмите на слово, чтобы исправить.</p>
+        <ul class="words" id="sumList"></ul>
+      </div>
+      <div class="pad">
+        <div class="score score--light" id="sumScore"></div>
+        <button class="btn btn--primary btn--big" id="nextBtn" type="button">Передать ход</button>
+      </div>
+    </section>
+
+    <!-- ── Финал ─────────────────────────────────────────────── -->
+    <section class="screen screen--final" id="screen-final" hidden>
+      <div class="final">
+        <svg class="rings rings--final" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="160" cy="160" r="44"/><circle cx="160" cy="160" r="84"/>
+            <circle cx="160" cy="160" r="122"/><circle cx="160" cy="160" r="158"/>
+            <path d="M160 116V2M160 204v114M116 160H2M204 160h114M129 129 48 48M191 191l81 81M191 129l81-81M129 191l-81 81"/>
+          </g>
+        </svg>
+        <p class="eyebrow eyebrow--inverse" id="finalLabel">Победила команда</p>
+        <h2 class="final__team" id="finalTeam" tabindex="-1">Команда 1</h2>
+        <div class="final__score" id="finalScore"></div>
+      </div>
+      <div class="pad">
+        <dl class="stats" id="finalStats"></dl>
+        <button class="btn btn--primary btn--big" id="againBtn" type="button" aria-label="Играть снова: вернуться к настройкам">Играть снова</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">Игра для мероприятия. Сайт неофициальный, оформлен в духе стиля Сириуса</footer>
+</div>
+
+<!-- Карточка «А вы знали?» -->
+<div class="sheet-backdrop" id="factSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="factTitle">
+    <div class="sheet__band">
+      <span class="sheet__plus" aria-hidden="true">+1</span>
+      <span class="sheet__band-text" id="factTeam">Команда 1</span>
+    </div>
+    <div class="sheet__body">
+      <p class="label label--accent">А вы знали?</p>
+      <h2 class="sheet__title" id="factTitle" tabindex="-1">Слово</h2>
+      <p class="sheet__text" id="factText"></p>
+      <button class="btn btn--primary btn--big" id="factNext" type="button" aria-label="Дальше: следующее слово, таймер продолжится">Дальше</button>
+    </div>
+  </div>
+</div>
+
+<!-- Пауза -->
+<div class="sheet-backdrop" id="pauseSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="sheet__body">
+      <p class="label label--accent" id="pauseLabel">Таймер остановлен</p>
+      <h2 class="sheet__title" id="pauseTitle" tabindex="-1">Пауза</h2>
+      <p class="sheet__text" id="pauseText">Слово скрыто, чтобы его не подсмотрели.</p>
+      <button class="btn btn--primary btn--big" id="resumeBtn" type="button" aria-label="Продолжить ход">Продолжить</button>
+      <button class="btn btn--text" id="pauseExit" type="button" aria-label="Закончить игру и вернуться к настройкам">Закончить игру</button>
+    </div>
+  </div>
+</div>
+
+<div class="rotate" aria-hidden="true"><p>Поверните телефон вертикально</p></div>
+<p class="visually-hidden" id="announcer" aria-live="assertive"></p>
+
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
