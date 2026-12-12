@@ -312,7 +312,25 @@ fieldset.block > legend + * { clear: both; }
   border-style: solid; border-width: 12px 12px 0 12px;
   border-color: var(--c-white) transparent transparent transparent;
 }
-.card__strip { position: absolute; top: 0; left: 0; display: flex; max-width: 100%; }
+.card__strip { position: absolute; top: 0; left: 0; z-index: 1; display: flex; max-width: 100%; }
+
+/* фото на фоне карточки: слегка размыто и затемнено, чтобы слово читалось */
+.card__bg { display: none; position: absolute; inset: 0; overflow: hidden; background: var(--c-plum); }
+.card__img {
+  position: absolute; inset: -6%;
+  background-size: cover; background-position: center;
+  filter: blur(2px);
+}
+.card__bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(66, 44, 80, 0.5) 0%, rgba(66, 44, 80, 0.62) 45%, rgba(66, 44, 80, 0.82) 100%);
+}
+.card.has-photo { background: var(--c-plum); }
+.card.has-photo .card__bg { display: block; }
+.card.has-photo::after { border-top-color: var(--c-plum); }
+.card.has-photo .card__word { color: var(--c-white); text-shadow: 0 2px 18px rgba(30, 16, 40, 0.45); }
+.card.has-photo .card__hint { color: var(--c-white); }
+.card__word, .card__hint { position: relative; z-index: 1; }
 .card__num, .card__cat {
   padding: 8px 12px; font-size: 12px; font-weight: 600; letter-spacing: var(--track); text-transform: uppercase;
   white-space: nowrap;
@@ -329,7 +347,8 @@ fieldset.block > legend + * { clear: both; }
 @keyframes word-in { from { opacity: 0; transform: translateY(6px); } }
 .card__hint { margin-top: 18px; font-size: 14px; color: var(--c-gray); text-wrap: balance; }
 .screen--round.is-paused .card__word,
-.screen--round.is-paused .card__cat { visibility: hidden; }
+.screen--round.is-paused .card__cat,
+.screen--round.is-paused .card__img { visibility: hidden; }
 
 .actions { display: grid; gap: 10px; padding: 26px var(--pad) calc(16px + var(--safe-b)); }
 
@@ -422,6 +441,12 @@ fieldset.block > legend + * { clear: both; }
   letter-spacing: -0.01em; overflow-wrap: anywhere;
 }
 .sheet__text { margin: 12px 0 22px; font-size: 18px; line-height: 1.5; color: var(--c-plum); }
+.sheet__credit { margin: -12px 0 18px; font-size: 12px; line-height: 1.4; color: var(--c-gray); }
+
+.credits { padding: 0 16px 18px; }
+.credits__note { font-size: 14px; color: var(--c-gray); margin-bottom: 10px; }
+.credits__list { padding-left: 22px; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; color: var(--c-gray); }
+.credits__list a { color: var(--c-purple); text-underline-offset: 3px; }
 
 /* ── Поворот экрана ─────────────────────────────────────────────── */
 .rotate {

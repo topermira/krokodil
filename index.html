@@ -93,6 +93,14 @@
           <li>Время вышло — передайте телефон соперникам. После всех кругов побеждает команда с большим счётом.</li>
         </ol>
       </details>
+
+      <details class="rules" id="creditsBox">
+        <summary>Авторы фотографий</summary>
+        <div class="credits">
+          <p class="credits__note">Фото — с Wikimedia Commons, по свободным лицензиям. В игре они уменьшены и размыты.</p>
+          <ol class="credits__list" id="creditsList"></ol>
+        </div>
+      </details>
     </section>
 
     <!-- ── Перед ходом ───────────────────────────────────────── -->
@@ -121,7 +129,8 @@
       </div>
       <div class="bar" aria-hidden="true"><div class="bar__fill" id="barFill"></div></div>
 
-      <div class="card">
+      <div class="card" id="card">
+        <div class="card__bg" aria-hidden="true"><div class="card__img" id="wordPhoto"></div></div>
         <div class="card__strip"><span class="card__num" id="wordNum">№ 1</span><span class="card__cat" id="wordCat">Категория</span></div>
         <h2 class="visually-hidden" tabindex="-1" id="roundHeading">Слово, которое нужно объяснить</h2>
         <p class="card__word" id="word" aria-live="polite" aria-atomic="true"></p>
@@ -187,6 +196,7 @@
       <p class="label label--accent">А вы знали?</p>
       <h2 class="sheet__title" id="factTitle" tabindex="-1">Слово</h2>
       <p class="sheet__text" id="factText"></p>
+      <p class="sheet__credit" id="factCredit" hidden></p>
       <button class="btn btn--primary btn--big" id="factNext" type="button" aria-label="Дальше: следующее слово, таймер продолжится">Дальше</button>
     </div>
   </div>

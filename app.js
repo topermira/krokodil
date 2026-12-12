@@ -219,6 +219,7 @@
     state = freshState(prev);
     state.settings.names = names;
     state.phase = 'ready';
+    preloadPhotos();
     sound.unlock();
     lockPortrait();
     wake.request();
@@ -435,6 +436,7 @@
         if (newWord) { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); }
       }
       $('wordCat').textContent = w.category || 'Москва';
+      setPhoto(w);
       $('wordNum').textContent = '№ ' + state.wordNo;
       fitWord();
     }
@@ -454,6 +456,37 @@
     var scr = $('screen-round');
     scr.classList.toggle('is-low', sec <= 10);
     scr.classList.toggle('is-critical', sec <= 5 && timerRunning());
+  }
+
+  // фото на фоне карточки (если у слова есть поле photo)
+  function setPhoto(w) {
+    var url = w && w.photo ? encodeURI(w.photo).replace(/["\\()]/g, '\\$&') : '';
+    $('wordPhoto').style.backgroundImage = url ? 'url("' + url + '")' : '';
+    $('card').classList.toggle('has-photo', !!url);
+  }
+
+  // заранее подгружаем фото, чтобы фон появлялся сразу
+  var photosPreloaded = false;
+  function preloadPhotos() {
+    if (photosPreloaded) return;
+    photosPreloaded = true;
+    WORDS.forEach(function (w) { if (w.photo) { var im = new Image(); im.decoding = 'async'; im.src = w.photo; } });
+  }
+
+  function renderCredits() {
+    var list = $('creditsList');
+    var withPhoto = WORDS.filter(function (w) { return w.photo && w.photoCredit; });
+    $('creditsBox').hidden = !withPhoto.length;
+    list.innerHTML = '';
+    withPhoto.forEach(function (w) {
+      var li = document.createElement('li');
+      var title = document.createElement(w.photoSource ? 'a' : 'span');
+      title.textContent = w.word;
+      if (w.photoSource) { title.href = w.photoSource; title.target = '_blank'; title.rel = 'noopener'; }
+      li.appendChild(title);
+      li.appendChild(document.createTextNode(' — ' + w.photoCredit));
+      list.appendChild(li);
+    });
   }
 
   // подбираем размер шрифта, чтобы слово целиком влезло в карточку
@@ -542,6 +575,8 @@
     $('factTeam').textContent = state.settings.names[team()] + ' · счёт ' + state.scores[team()];
     $('factTitle').textContent = w.word;
     $('factText').textContent = w.fact || '';
+    $('factCredit').textContent = w.photoCredit ? 'Фото: ' + w.photoCredit : '';
+    $('factCredit').hidden = !w.photoCredit;
     openSheet('factSheet', 'factTitle');
   }
 
@@ -643,6 +678,8 @@
 
   // ── Старт ────────────────────────────────────────────────────────
   renderSound();
+  renderCredits();
+  if (state.phase !== 'setup') preloadPhotos();
   if (state.phase === 'round') {
     // страницу обновили посреди хода: время на паузе, слово скрыто
     state.paused = !state.fact;

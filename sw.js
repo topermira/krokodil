@@ -2,7 +2,7 @@
    После первого открытия все файлы сохраняются в телефоне, и сайт
    открывается даже без интернета. Если вы поменяли words.js или другие
    файлы — увеличьте номер версии ниже, чтобы телефоны быстрее получили обновление. */
-var CACHE = 'krokodil-moskva-v1';
+var CACHE = 'krokodil-moskva-v2';
 var FILES = [
   './',
   './index.html',
@@ -14,6 +14,11 @@ var FILES = [
   './fonts/onest-cyrillic.woff2',
   './fonts/onest-latin.woff2'
 ];
+// фото слов берём прямо из words.js, чтобы новые снимки тоже работали без интернета
+try {
+  importScripts('words.js');
+  (self.CROCODILE_WORDS || []).forEach(function (w) { if (w && w.photo) FILES.push('./' + w.photo); });
+} catch (e) { /* если в words.js ошибка — кэшируем хотя бы основные файлы */ }
 
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
